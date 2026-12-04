@@ -2,9 +2,9 @@ const STORAGE_KEY = "itsm-workflow-lab-v1";
 
 const initialState = {
   incidents: [
-    {id:"INC1001",caller:"Aditi Sharma",description:"Unable to access finance application",category:"Access",impact:1,urgency:1,group:"Identity & Access",status:"In Progress",details:"Finance team unable to open the monthly close application.",createdAt:"2026-11-30T08:30:00.000Z"},
-    {id:"INC1002",caller:"Rohan Mehta",description:"Laptop battery not charging",category:"Hardware",impact:2,urgency:2,group:"Infrastructure",status:"New",details:"Laptop battery drains even when connected to power.",createdAt:"2026-11-30T09:15:00.000Z"},
-    {id:"INC1003",caller:"Meera Nair",description:"Email client intermittently disconnects",category:"Email",impact:2,urgency:3,group:"Service Desk",status:"Resolved",details:"Email profile was refreshed and connectivity restored.",createdAt:"2026-11-29T11:00:00.000Z"}
+    {id:"INC1001",caller:"Aditi Sharma",description:"Unable to access finance application",category:"Access",impact:1,urgency:1,group:"Identity & Access",status:"In Progress",details:"Finance team unable to open the monthly close application.",qualityReview:"Follow-up required",createdAt:"2026-11-30T08:30:00.000Z"},
+    {id:"INC1002",caller:"Rohan Mehta",description:"Laptop battery not charging",category:"Hardware",impact:2,urgency:2,group:"Infrastructure",status:"New",details:"Laptop battery drains even when connected to power.",qualityReview:"Not reviewed",createdAt:"2026-11-30T09:15:00.000Z"},
+    {id:"INC1003",caller:"Meera Nair",description:"Email client intermittently disconnects",category:"Email",impact:2,urgency:3,group:"Service Desk",status:"Resolved",details:"Email profile was refreshed and connectivity restored.",qualityReview:"Meets standard",createdAt:"2026-11-29T11:00:00.000Z"}
   ],
   accessRequests: [
     {id:"REQ2001",employee:"Karan Malhotra",application:"Finance Portal",accessLevel:"Standard user",justification:"Required for monthly invoice reconciliation.",manager:"Neha Kapoor",status:"Pending Approval",createdAt:"2026-11-30T07:00:00.000Z"},
@@ -62,7 +62,7 @@ function formatDate(value) {
   return new Date(value).toLocaleString([], {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
 }
 function render() {
-  renderDashboard(); renderIncidents(); renderAccess(); renderAudit();
+  renderDashboard(); renderIncidents(); renderAccess(); renderQuality(); renderAudit();
 }
 function renderDashboard() {
   const open=state.incidents.filter(x=>!["Resolved"].includes(x.status));
@@ -97,6 +97,14 @@ function renderAccess() {
   const rows=state.accessRequests.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
   document.getElementById("accessTable").innerHTML=rows.length?`<table><thead><tr><th>Request</th><th>Employee</th><th>Application</th><th>Access level</th><th>Approver</th><th>Status</th><th>Decision</th></tr></thead><tbody>${rows.map(x=>`<tr><td class="record">${x.id}</td><td>${escapeHtml(x.employee)}</td><td>${escapeHtml(x.application)}</td><td>${escapeHtml(x.accessLevel)}</td><td>${escapeHtml(x.manager)}</td><td><span class="status ${statusClass(x.status)}">${x.status}</span></td><td>${x.status==="Pending Approval"?`<button class="text-button" data-access-decision="${x.id}" data-decision="Approved">Approve</button> · <button class="text-button" data-access-decision="${x.id}" data-decision="Rejected">Reject</button>`:"—"}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">No access requests yet.</div>';
 }
+function renderQuality() {
+  const rows=state.incidents.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  document.getElementById("qualityTable").innerHTML=rows.length?`<table><thead><tr><th>Incident</th><th>Short description</th><th>Priority</th><th>Status</th><th>Review outcome</th></tr></thead><tbody>${rows.map(x=>{
+    const review=x.qualityReview||"Not reviewed";
+    const p=priorityFor(x.impact,x.urgency);
+    return `<tr><td class="record">${x.id}</td><td>${escapeHtml(x.description)}</td><td><span class="priority ${priorityClass(p)}">${p}</span></td><td><span class="status ${statusClass(x.status)}">${x.status}</span></td><td><select class="action-select" data-quality-review="${x.id}">${["Not reviewed","Meets standard","Follow-up required"].map(s=>`<option ${s===review?"selected":""}>${s}</option>`).join("")}</select></td></tr>`;
+  }).join("")}</tbody></table>`:'<div class="empty">Create an incident to begin a quality review.</div>';
+}
 function renderAudit() {
   document.getElementById("auditTable").innerHTML=state.audit.length?`<table><thead><tr><th>Time</th><th>Action</th><th>Record</th></tr></thead><tbody>${state.audit.map(x=>`<tr><td class="audit-time">${formatDate(x.at)}</td><td>${escapeHtml(x.action)}</td><td class="record">${escapeHtml(x.record)}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">No activity recorded.</div>';
 }
@@ -129,7 +137,7 @@ document.getElementById("incidentForm").addEventListener("submit",event=>{
   event.preventDefault();
   const data=Object.fromEntries(new FormData(event.currentTarget).entries());
   const id="INC"+state.nextIncident++;
-  const item={id,caller:data.caller,description:data.description,category:data.category,impact:Number(data.impact),urgency:Number(data.urgency),group:data.group,status:"New",details:data.details,createdAt:new Date().toISOString()};
+  const item={id,caller:data.caller,description:data.description,category:data.category,impact:Number(data.impact),urgency:Number(data.urgency),group:data.group,status:"New",details:data.details,qualityReview:"Not reviewed",createdAt:new Date().toISOString()};
   state.incidents.unshift(item);
   addAudit("Incident created",id); event.currentTarget.reset();closeModals();render();toast(`${id} created.`);
 });
@@ -146,6 +154,11 @@ document.addEventListener("change",event=>{
   if(statusSelect){
     const item=state.incidents.find(x=>x.id===statusSelect.dataset.incidentStatus);
     if(item&&item.status!==statusSelect.value){item.status=statusSelect.value;addAudit(`Incident status changed to ${item.status}`,item.id);render();toast(`${item.id} updated.`);}
+  }
+  const qualitySelect=event.target.closest("[data-quality-review]");
+  if(qualitySelect){
+    const item=state.incidents.find(x=>x.id===qualitySelect.dataset.qualityReview);
+    if(item&&(item.qualityReview||"Not reviewed")!==qualitySelect.value){item.qualityReview=qualitySelect.value;addAudit(`Incident quality review: ${item.qualityReview}`,item.id);render();toast(`${item.id} review updated.`);}
   }
 });
 ["incidentSearch","incidentStatusFilter","incidentPriorityFilter"].forEach(id=>document.getElementById(id).addEventListener("input",renderIncidents));

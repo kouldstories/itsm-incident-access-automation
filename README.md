@@ -1,6 +1,6 @@
 # ITSM Incident & Access Management Workflow Lab
 
-A small, browser-based ITSM workflow simulator built with HTML, CSS and vanilla JavaScript. It demonstrates incident lifecycle tracking, impact/urgency-based prioritisation, basic SLA targets, employee access request approvals and an activity log.
+A small, browser-based ITSM workflow simulator built with HTML, CSS and vanilla JavaScript. It demonstrates incident lifecycle tracking, impact/urgency-based prioritisation, service quality review outcomes, employee access request approvals and an activity log.
 
 > **Important:** This is an independent learning prototype inspired by common ITSM workflows. It is **not** a ServiceNow instance, certified implementation, production service desk, or integration with any enterprise platform. No real employee or company data is used.
 
@@ -13,6 +13,7 @@ The project demonstrates concepts relevant to ITSM and ServiceNow support / juni
 - Assignment groups
 - Indicative priority-based SLA targets
 - Access request submission and manager approval
+- Manual incident quality review outcomes with follow-up tracking
 - Basic audit trail
 - Dashboard metrics and filtering
 - Browser persistence using `localStorage`
@@ -87,6 +88,14 @@ itsm-incident-access-automation/
 - State persistence using `localStorage`
 - Simple separation of presentation, styling and application logic
 
+## Skills shown by the project
+
+- ITSM operations: incident lifecycle, priority, assignment group and request approval concepts
+- Service quality: record review outcomes and log follow-up decisions
+- Front-end development: HTML, CSS and vanilla JavaScript
+- Browser data persistence: `localStorage`
+- ServiceNow learning: documentation maps prototype concepts to the Incident table, Service Catalog and Flow Designer
+
 ## Known limitations
 
 - No authentication or role-based access control
@@ -95,6 +104,7 @@ itsm-incident-access-automation/
 - No actual SLA timer or breach engine
 - No integration with ServiceNow
 - Approval decisions are simulated in the browser
+- Quality review outcomes are selected manually; the app does not calculate an automated quality score
 - Data is local to the browser and can be changed by the user
 
 ## Suggested next iteration

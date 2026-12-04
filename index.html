@@ -24,6 +24,7 @@
       <button class="tab active" data-view="dashboard">Dashboard</button>
       <button class="tab" data-view="incidents">Incidents</button>
       <button class="tab" data-view="access">Access requests</button>
+      <button class="tab" data-view="quality">Quality reviews</button>
       <button class="tab" data-view="audit">Activity log</button>
     </nav>
 
@@ -70,6 +71,14 @@
         <button class="button button-primary" data-open-modal="accessModal">+ New access request</button>
       </div>
       <article class="panel"><div id="accessTable" class="table-wrap"></div></article>
+    </section>
+
+    <section id="qualityView" class="view hidden">
+      <div class="section-heading">
+        <div><p class="eyebrow">SERVICE QUALITY</p><h2>Incident quality reviews</h2><p class="muted">Record whether a ticket meets the demo review standard or needs follow-up.</p></div>
+      </div>
+      <article class="panel"><div id="qualityTable" class="table-wrap"></div></article>
+      <p class="muted note">Review outcomes are entered manually in this learning prototype. They are not an automated quality score.</p>
     </section>
 
     <section id="auditView" class="view hidden">

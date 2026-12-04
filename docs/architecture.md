@@ -40,6 +40,14 @@ styles.css (visual presentation)
 3. An approver selects Approve or Reject.
 4. The request status changes and the decision is added to the activity log.
 
+### Service quality review flow
+
+1. A reviewer chooses an incident and records whether it meets the demo standard or needs follow-up.
+2. The outcome is saved with the incident in browser storage.
+3. The decision is added to the activity log.
+
+The review outcome is a manual demonstration. The prototype does not inspect ticket content or assign an automated quality score.
+
 ## Design decisions
 
 - Vanilla JavaScript keeps the project approachable for a learner revising programming fundamentals.

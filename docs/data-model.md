@@ -13,9 +13,12 @@
 | group | String | Assigned support group |
 | status | String | New, In Progress, On Hold or Resolved |
 | details | String | Additional issue context |
+| qualityReview | String | Not reviewed, Meets standard or Follow-up required |
 | createdAt | ISO date string | Record creation timestamp |
 
 Priority is derived from impact and urgency; it is not stored as a separate field.
+
+The quality review outcome is entered manually and recorded in the activity log. It is not an automated assessment.
 
 ## Access request
 
