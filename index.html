@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ITSM Service Desk Workflow Lab</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">PORTFOLIO PROJECT · ITSM WORKFLOW SIMULATOR</p>
+      <h1>Service Desk Workflow Lab</h1>
+      <p class="subhead">Incident management and employee access requests</p>
+    </div>
+    <div class="top-actions">
+      <span class="demo-pill">DEMO DATA ONLY</span>
+      <button id="resetDemo" class="button button-ghost">Reset demo</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" aria-label="Main sections">
+      <button class="tab active" data-view="dashboard">Dashboard</button>
+      <button class="tab" data-view="incidents">Incidents</button>
+      <button class="tab" data-view="access">Access requests</button>
+      <button class="tab" data-view="audit">Activity log</button>
+    </nav>
+
+    <section id="dashboardView" class="view">
+      <div class="section-heading">
+        <div><p class="eyebrow">OVERVIEW</p><h2>Service operations snapshot</h2></div>
+        <button class="button button-primary" data-open-modal="incidentModal">+ Create incident</button>
+      </div>
+      <div class="metric-grid">
+        <article class="metric-card"><span>Open incidents</span><strong id="metricOpen">0</strong><small>New, in progress or on hold</small></article>
+        <article class="metric-card"><span>High priority</span><strong id="metricHigh">0</strong><small>Priority 1 and 2</small></article>
+        <article class="metric-card"><span>Pending access approvals</span><strong id="metricPending">0</strong><small>Awaiting manager decision</small></article>
+        <article class="metric-card"><span>Resolved incidents</span><strong id="metricResolved">0</strong><small>In the demo dataset</small></article>
+      </div>
+      <div class="two-column">
+        <article class="panel">
+          <div class="panel-heading"><h3>Recent incidents</h3><button class="text-button" data-switch-view="incidents">View all</button></div>
+          <div id="recentIncidents" class="table-wrap"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><h3>Priority distribution</h3></div>
+          <div id="priorityBreakdown" class="priority-breakdown"></div>
+          <p class="muted note">Priority is calculated from impact and urgency using the matrix documented in this project.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="incidentsView" class="view hidden">
+      <div class="section-heading">
+        <div><p class="eyebrow">IT SERVICE MANAGEMENT</p><h2>Incident register</h2><p class="muted">Track service interruptions from logging through resolution.</p></div>
+        <button class="button button-primary" data-open-modal="incidentModal">+ Create incident</button>
+      </div>
+      <div class="toolbar">
+        <input id="incidentSearch" type="search" placeholder="Search number, caller or short description">
+        <select id="incidentStatusFilter"><option value="">All statuses</option><option>New</option><option>In Progress</option><option>On Hold</option><option>Resolved</option></select>
+        <select id="incidentPriorityFilter"><option value="">All priorities</option><option>P1 - Critical</option><option>P2 - High</option><option>P3 - Moderate</option><option>P4 - Low</option></select>
+      </div>
+      <article class="panel"><div id="incidentTable" class="table-wrap"></div></article>
+    </section>
+
+    <section id="accessView" class="view hidden">
+      <div class="section-heading">
+        <div><p class="eyebrow">USER ACCESS GOVERNANCE</p><h2>Access requests</h2><p class="muted">A simple approval workflow for employee access requests.</p></div>
+        <button class="button button-primary" data-open-modal="accessModal">+ New access request</button>
+      </div>
+      <article class="panel"><div id="accessTable" class="table-wrap"></div></article>
+    </section>
+
+    <section id="auditView" class="view hidden">
+      <div class="section-heading"><div><p class="eyebrow">TRACEABILITY</p><h2>Activity log</h2><p class="muted">A chronological record of key actions in this browser demo.</p></div></div>
+      <article class="panel"><div id="auditTable" class="table-wrap"></div></article>
+    </section>
+  </main>
+
+  <dialog id="incidentModal" class="modal">
+    <form id="incidentForm" method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow">NEW RECORD</p><h2>Create incident</h2></div><button type="button" class="close-button" data-close-modal>×</button></div>
+      <label>Caller name<input name="caller" required maxlength="60" placeholder="e.g. Aditi Sharma"></label>
+      <label>Short description<input name="description" required maxlength="120" placeholder="e.g. Unable to access finance application"></label>
+      <div class="form-grid">
+        <label>Category<select name="category" required><option>Access</option><option>Hardware</option><option>Software</option><option>Network</option><option>Email</option></select></label>
+        <label>Impact<select name="impact"><option value="3">3 - Low</option><option value="2" selected>2 - Medium</option><option value="1">1 - High</option></select></label>
+        <label>Urgency<select name="urgency"><option value="3">3 - Low</option><option value="2" selected>2 - Medium</option><option value="1">1 - High</option></select></label>
+        <label>Assignment group<select name="group"><option>Service Desk</option><option>Identity & Access</option><option>Infrastructure</option><option>Applications</option></select></label>
+      </div>
+      <label>Details<textarea name="details" rows="3" placeholder="Describe the issue and business impact"></textarea></label>
+      <div class="modal-actions"><button type="button" class="button button-ghost" data-close-modal>Cancel</button><button class="button button-primary" type="submit">Create incident</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="accessModal" class="modal">
+    <form id="accessForm" method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow">NEW REQUEST</p><h2>Request application access</h2></div><button type="button" class="close-button" data-close-modal>×</button></div>
+      <label>Employee name<input name="employee" required maxlength="60" placeholder="e.g. Rahul Verma"></label>
+      <label>Application<select name="application"><option>Finance Portal</option><option>HR Management</option><option>CRM</option><option>Procurement System</option><option>Reporting Workspace</option></select></label>
+      <label>Access level<select name="accessLevel"><option>Read only</option><option>Standard user</option><option>Power user</option><option>Administrator</option></select></label>
+      <label>Business justification<textarea name="justification" required rows="3" placeholder="Explain why access is required"></textarea></label>
+      <label>Approving manager<input name="manager" required maxlength="60" placeholder="Manager name"></label>
+      <div class="modal-actions"><button type="button" class="button button-ghost" data-close-modal>Cancel</button><button class="button button-primary" type="submit">Submit for approval</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
